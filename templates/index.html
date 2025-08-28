@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Multi Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #111, #2d2d3f);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff0050, #0095ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #ccc;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            background: #222;
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #0095ff;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, #ff0050, #0095ff);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 80, 0.4);
+        }
+        
+        .slider-section {
+            margin-top: 40px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .slider-title {
+            font-size: 1.8rem;
+        }
+        
+        .slider-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .slider-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .slider-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(30, 30, 50, 0.7);
+            padding: 20px;
+        }
+        
+        .slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            gap: 20px;
+            padding: 10px;
+            scrollbar-width: none; /* Firefox */
+        }
+        
+        .slider::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge */
+        }
+        
+        .slide {
+            flex: 0 0 auto;
+            width: 300px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        
+        .slide:hover {
+            transform: translateY(-5px);
+        }
+        
+        .slide-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 2px solid #333;
+        }
+        
+        .slide-content {
+            padding: 15px;
+        }
+        
+        .slide-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .slide-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .download-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(45deg, #ff0050, #0095ff);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        
+        .download-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .no-downloads {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-done {
+            background-color: #4caf50;
+        }
+        
+        .status-error {
+            background-color: #f44336;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .slide {
+                width: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-section {
+                padding: 15px;
+            }
+            
+            .slide {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pinterest Multi Downloader</h1>
+            <p class="subtitle">Download multiple Pinterest images and videos at once</p>
+        </header>
+        
+        <section class="input-section">
+            <form method="POST" action="/">
+                <textarea name="urls" placeholder="Paste one Pinterest URL per line (e.g., https://pinterest.com/pin/1234567890/)" required>{% if request_method == 'POST' %}{{ request_form_urls }}{% endif %}</textarea>
+                <br>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-download"></i> Download All
+                </button>
+            </form>
+        </section>
+        
+        {% if downloads %}
+        <section class="slider-section">
+            <div class="slider-header">
+                <h2 class="slider-title">Downloaded Files</h2>
+                <div class="slider-controls">
+                    <button class="slider-btn prev-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-btn next-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="slider-container">
+                <div class="slider" id="file-slider">
+                    {% for item in downloads %}
+                    <div class="slide">
+                        {% if item.path %}
+                            {% if item.is_image %}
+                                <img src="{{ item.path }}" class="slide-img" alt="Downloaded content">
+                            {% else %}
+                                <video class="slide-img" controls muted>
+                                    <source src="{{ item.path }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            {% endif %}
+                            <div class="slide-content">
+                                <h3 class="slide-title">{{ item.metadata['Filename'] if item.metadata and 'Filename' in item.metadata else 'Downloaded File' }}</h3>
+                                <div class="slide-meta">
+                                    <span>{{ item.metadata['MIME Type'] if item.metadata and 'MIME Type' in item.metadata else 'File' }}</span>
+                                    <span>{{ item.metadata['Size (MB)'] if item.metadata and 'Size (MB)' in item.metadata else '0' }} MB</span>
+                                </div>
+                                <a href="{{ item.path }}" class="download-btn" download>Download</a>
+                            </div>
+                        {% else %}
+                            <div class="slide-content">
+                                <h3 class="slide-title">Download Failed</h3>
+                                <div class="slide-meta">
+                                    <span>Error Already Downloaded</span>
+                                    <span>0 MB</span>
+                                </div>
+                                <span class="download-btn" style="background: #f44336;">Failed</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        
+        <section style="margin-top: 40px;">
+            <h2 style="text-align: center; margin-bottom: 20px;">Detailed Results</h2>
+            <table style="margin:20px auto; border-collapse:collapse; background:#222; width: 100%;">
+                <tr>
+                    <th style="border:1px solid #444; padding:8px 12px;">URL</th>
+                    <th style="border:1px solid #444; padding:8px 12px;">Status</th>
+                    <th style="border:1px solid #444; padding:8px 12px;">Metadata</th>
+                </tr>
+                {% for item in downloads %}
+                <tr>
+                    <td style="border:1px solid #444; padding:8px 12px;">{{ item.url }}</td>
+                    <td style="border:1px solid #444; padding:8px 12px;">
+                        {% if item.path %}
+                            <span class="status-badge status-done">Success</span>
+                        {% else %}
+                            <span class="status-badge status-error">Failed</span>
+                        {% endif %}
+                    </td> 
+                    <td style="border:1px solid #444; padding:8px 12px;">
+                        <table style="width: 100%;">
+                        {% if item.metadata %}
+                            {% for key, value in item.metadata.items() %}
+                                <tr><th style="text-align: left;">{{ key }}</th><td style="text-align: right;">{{ value }}</td></tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td>No metadata available</td></tr>
+                        {% endif %}
+                        </table>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+        {% endif %}
+        
+        <footer>
+            <p>Pinterest Multi Downloader &copy; 2023 | All rights reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        // Slider functionality
+        const slider = document.getElementById('file-slider');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        
+        if (slider && prevBtn && nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                slider.scrollBy({ left: 320, behavior: 'smooth' });
+            });
+            
+            prevBtn.addEventListener('click', () => {
+                slider.scrollBy({ left: -320, behavior: 'smooth' });
+            });
+        }
+        
+        // Show loading state on form submission
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', () => {
+                const submitBtn = form.querySelector('.submit-btn');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                submitBtn.disabled = true;
+            });
+        }
+    </script>
+</body>
+</html>
